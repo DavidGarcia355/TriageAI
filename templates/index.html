@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageAI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-bracket">[</span>
+      TriageAI
+      <span class="brand-bracket">]</span>
+    </div>
+    <div class="nav-center">
+      <span class="nav-label">SECURITY OPERATIONS CENTER</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-stat">
+        <span class="stat-label">RISK</span>
+        <span id="nav-risk-badge" class="risk-badge risk-low">--</span>
+      </div>
+      <div class="nav-stat">
+        <span class="stat-label">AGENTS</span>
+        <span id="nav-agents-count" class="stat-value">--</span>
+      </div>
+      <div class="nav-stat">
+        <span class="stat-label">ALERTS</span>
+        <span id="nav-alerts-count" class="stat-value">--</span>
+      </div>
+      <div id="connection-status" class="conn-status conn-unknown">●</div>
+    </div>
+  </nav>
+
+  <!-- MAIN GRID -->
+  <div class="dashboard-grid">
+
+    <!-- LEFT: Alert Feed -->
+    <section class="panel panel-alerts">
+      <div class="panel-header">
+        <span class="panel-title">LIVE ALERTS</span>
+        <div class="panel-actions">
+          <input id="alert-filter" class="filter-input" type="text" placeholder="Filter alerts..." />
+          <button id="btn-refresh-alerts" class="btn-icon" title="Refresh">&#8635;</button>
+        </div>
+      </div>
+      <div id="alert-feed" class="alert-feed">
+        <div class="loading-placeholder">
+          <div class="spinner"></div>
+          <span>Connecting to Wazuh...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER: Incidents -->
+    <section class="panel panel-incidents">
+      <div class="panel-header">
+        <span class="panel-title">CORRELATED INCIDENTS</span>
+        <button id="btn-refresh-incidents" class="btn-icon" title="Refresh">&#8635;</button>
+      </div>
+      <div id="incident-list" class="incident-list">
+        <div class="loading-placeholder">
+          <div class="spinner"></div>
+          <span>Correlating events...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Risk Score -->
+    <section class="panel panel-risk">
+      <div class="panel-header">
+        <span class="panel-title">RISK ANALYSIS</span>
+        <button id="btn-refresh-risk" class="btn-icon" title="Refresh">&#8635;</button>
+      </div>
+      <div class="risk-content">
+        <div class="gauge-container">
+          <svg class="gauge-svg" viewBox="0 0 200 120">
+            <path class="gauge-track" d="M 20 100 A 80 80 0 0 1 180 100" />
+            <path id="gauge-fill" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="0 251" />
+            <text id="gauge-score" x="100" y="95" class="gauge-text">--</text>
+            <text x="100" y="112" class="gauge-label">RISK SCORE</text>
+          </svg>
+        </div>
+        <div class="risk-breakdown">
+          <div class="risk-bar-row">
+            <span class="risk-cat">Failed Logins</span>
+            <div class="risk-bar-track">
+              <div id="bar-failed-logins" class="risk-bar-fill" style="width:0%"></div>
+            </div>
+            <span id="val-failed-logins" class="risk-val">0</span>
+          </div>
+          <div class="risk-bar-row">
+            <span class="risk-cat">Malware</span>
+            <div class="risk-bar-track">
+              <div id="bar-malware" class="risk-bar-fill risk-bar-red" style="width:0%"></div>
+            </div>
+            <span id="val-malware" class="risk-val">0</span>
+          </div>
+          <div class="risk-bar-row">
+            <span class="risk-cat">Susp. Processes</span>
+            <div class="risk-bar-track">
+              <div id="bar-suspicious-processes" class="risk-bar-fill risk-bar-yellow" style="width:0%"></div>
+            </div>
+            <span id="val-suspicious-processes" class="risk-val">0</span>
+          </div>
+          <div class="risk-bar-row">
+            <span class="risk-cat">File Integrity</span>
+            <div class="risk-bar-track">
+              <div id="bar-file-integrity" class="risk-bar-fill risk-bar-blue" style="width:0%"></div>
+            </div>
+            <span id="val-file-integrity" class="risk-val">0</span>
+          </div>
+        </div>
+        <div class="agents-section">
+          <div class="panel-header" style="margin-top:1rem; padding:0 0 0.5rem 0; border-bottom: 1px solid var(--border);">
+            <span class="panel-title" style="font-size:0.7rem;">AGENTS</span>
+          </div>
+          <div id="agent-list" class="agent-list">
+            <span class="muted">Loading agents...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM: NL Query Bar -->
+  <div class="query-panel">
+    <div id="query-output" class="query-output">
+      <div class="query-welcome">
+        <span class="muted">Ask the AI analyst anything about your alerts... e.g. "Which agents had failed logins in the last hour?"</span>
+      </div>
+    </div>
+    <div class="query-bar">
+      <span class="query-prompt">AI&gt;</span>
+      <input id="query-input" class="query-input" type="text"
+             placeholder="Natural language query..." autocomplete="off" />
+      <button id="btn-query" class="btn-query">ANALYZE</button>
+    </div>
+  </div>
+
+  <!-- TRIAGE MODAL -->
+  <div id="triage-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">AI TRIAGE REPORT</span>
+        <div class="modal-tabs" id="modal-tabs">
+          <button class="modal-tab active" data-tab="analyst">ANALYST</button>
+          <button class="modal-tab" data-tab="technical">TECHNICAL</button>
+          <button class="modal-tab" data-tab="executive">EXECUTIVE</button>
+        </div>
+        <button id="modal-close" class="btn-icon modal-close">&#10005;</button>
+      </div>
+      <div id="modal-body" class="modal-body">
+        <div class="spinner-center"><div class="spinner"></div><span>Analyzing alert...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/main.js"></script>
+</body>
+</html>
