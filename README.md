@@ -14,7 +14,7 @@ TriageAI is a self-hosted security operations dashboard that connects to a local
 
 - **Real-time Wazuh alert ingestion** — pulls live alerts from OpenSearch, auto-refreshes every 30 seconds with new-alert highlighting
 - **AI triage with three views** — Technical (raw indicators, rule IDs, detection logic), Analyst (full narrative, attack chain, actions), Executive (business impact only, zero jargon)
-- **MITRE ATT\&CK mapping** — technique name, ID, and tactic auto-mapped per alert
+- **MITRE ATT&CK mapping** — technique name, ID, and tactic auto-mapped per alert
 - **Confidence scoring** — 0–100% score with one-sentence reasoning from the model
 - **Business impact analysis** — plain-English explanation of what the event means for the organisation, plus what happens if it goes unaddressed
 - **Incident correlation** — groups alerts by source IP and rule within a 10-minute window into correlated incidents
@@ -48,42 +48,21 @@ TriageAI is a self-hosted security operations dashboard that connects to a local
 ## Prerequisites
 
 - Python 3.11+
-- [Wazuh 4.x](https://documentation.wazuh.com/current/installation-guide/index.html) running locally with OpenSearch indexer at `https://127.0.0.1:9200`
-- [Ollama](https://ollama.com) running locally with `llama3.2` pulled:
-  ```bash
-  ollama pull llama3.2
-  ```
+- Wazuh 4.x running locally with OpenSearch indexer at `https://127.0.0.1:9200`
+- Ollama running locally with `llama3.2` pulled: `ollama pull llama3.2`
 
 ---
 
 ## Setup
 
 ```bash
-# 1. Clone
-git clone https://github.com/davidsgarcia325/TriageAI.git
+git clone https://github.com/YOUR_USERNAME/TriageAI.git
 cd TriageAI
-
-# 2. Install dependencies
 pip install -r requirements.txt
-
-# 3. Configure credentials
-#    Edit wazuh.py — set WAZUH_BASE, WAZUH_USER, WAZUH_PASS
-#    Edit wazuh.py — set INDEXER_BASE, INDEXER_USER, INDEXER_PASS
-
-# 4. Run
+# Edit wazuh.py — set WAZUH_BASE, WAZUH_USER, WAZUH_PASS, INDEXER_BASE, INDEXER_USER, INDEXER_PASS
 python app.py
-
-# 5. Open
-# http://localhost:5000
+# Open http://localhost:5000
 ```
-
-> **Note:** Wazuh and OpenSearch use self-signed certificates by default. SSL verification is intentionally disabled for local connections.
-
----
-
-## Screenshots
-
-> _Screenshots coming soon — dashboard, triage modal (all three tabs), incident correlation view_
 
 ---
 

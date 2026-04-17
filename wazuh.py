@@ -1,16 +1,17 @@
+import os
 import requests
 import urllib3
 import logging
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-WAZUH_BASE = "https://127.0.0.1:55000"
-WAZUH_USER = "wazuh-wui"
-WAZUH_PASS = "MyS3cr37P450r.*-"
+WAZUH_BASE  = os.getenv("WAZUH_BASE",  "https://127.0.0.1:55000")
+WAZUH_USER  = os.getenv("WAZUH_USER",  "admin")
+WAZUH_PASS  = os.getenv("WAZUH_PASS",  "")
 
-INDEXER_BASE = "https://127.0.0.1:9200"
-INDEXER_USER = "admin"
-INDEXER_PASS = "SecretPassword"
+INDEXER_BASE = os.getenv("INDEXER_BASE", "https://127.0.0.1:9200")
+INDEXER_USER = os.getenv("INDEXER_USER", "admin")
+INDEXER_PASS = os.getenv("INDEXER_PASS", "")
 
 logger = logging.getLogger(__name__)
 

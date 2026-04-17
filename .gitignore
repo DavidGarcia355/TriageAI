@@ -11,20 +11,32 @@ venv/
 env/
 .env/
 
-# Environment / secrets
+# Environment / secrets — NEVER commit these
 .env
 *.env
 .env.*
+
+# Flask instance folder
+instance/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local config overrides
+secrets.py
+config_local.py
+
+# Logs
+*.log
+logs/
 
 # Distribution / packaging
 dist/
 build/
 *.egg-info/
 *.egg
-
-# Logs
-*.log
-logs/
 
 # IDE
 .vscode/
